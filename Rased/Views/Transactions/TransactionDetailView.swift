@@ -73,7 +73,7 @@ struct TransactionDetailView: View {
                 if let sms = draft.smsText {
                     Section(T("رسالة البنك", "Bank SMS")) {
                         Text(sms)
-                            .font(.footnote.monospaced())
+                            .font(.callout)
                             .textSelection(.enabled)
                             .environment(\.layoutDirection, sms.rxMatches(#"[\u0600-\u06FF]"#) ? .rightToLeft : .leftToRight)
                         if let bal = draft.balanceAfter {

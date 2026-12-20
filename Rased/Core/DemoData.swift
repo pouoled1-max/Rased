@@ -107,18 +107,18 @@ enum DemoData {
                 add(day, 1.1, 20, .purchase, "JAHEZ", account: stc)
                 continue
             }
-            if rng.chance(0.72) { add(day, rng.range(7, 10.5), rng.pick([14, 16, 18, 21, 23, 25]), .purchase, rng.pick(["HALF MILLION", "BARNS", "DR.CAFE COFFEE", "STARBUCKS"])) }
-            if rng.chance(weekend ? 0.7 : 0.42) { add(day, rng.range(12.5, 15), rng.range(22, 68), .purchase, rng.pick(["ALBAIK", "KUDU", "MCDONALDS", "SHAWARMER", "AL ROMANSIAH", "MAESTRO PIZZA"])) }
-            if rng.chance(weekend ? 0.45 : 0.18) { add(day, rng.range(20, 23.5), rng.range(45, 130), .onlinePurchase, rng.pick(["HUNGERSTATION", "JAHEZ", "KEETA"]), account: stc) }
-            if weekday == 2 || weekday == 5 { if rng.chance(0.75) { add(day, rng.range(17, 22), rng.range(70, 320), .purchase, rng.pick(["PANDA", "TAMIMI MARKETS", "DANUBE", "OTHAIM"])) } }
+            if rng.chance(0.55) { add(day, rng.range(7, 10.5), rng.pick([14, 16, 18, 21, 23]), .purchase, rng.pick(["HALF MILLION", "BARNS", "DR.CAFE COFFEE", "STARBUCKS"])) }
+            if rng.chance(weekend ? 0.5 : 0.3) { add(day, rng.range(12.5, 15), rng.range(20, 52), .purchase, rng.pick(["ALBAIK", "KUDU", "MCDONALDS", "SHAWARMER", "AL ROMANSIAH", "MAESTRO PIZZA"])) }
+            if rng.chance(weekend ? 0.3 : 0.1) { add(day, rng.range(20, 23.5), rng.range(40, 95), .onlinePurchase, rng.pick(["HUNGERSTATION", "JAHEZ", "KEETA"]), account: stc) }
+            if weekday == 2 || weekday == 5 { if rng.chance(0.6) { add(day, rng.range(17, 22), rng.range(50, 200), .purchase, rng.pick(["PANDA", "TAMIMI MARKETS", "DANUBE", "OTHAIM"])) } }
             if weekday == 1 && rng.chance(0.85) { add(day, rng.range(16, 21), rng.pick([60, 75, 90, 100]), .purchase, rng.pick(["ALDREES 4512", "SASCO 118", "NAFT STATION"])) }
-            if rng.chance(0.12) { add(day, rng.range(10, 23), rng.range(25, 70), .purchase, rng.pick(["UBER", "CAREEM"])) }
-            if rng.chance(0.13) { add(day, rng.range(16, 23), rng.range(60, 420), .onlinePurchase, rng.pick(["AMAZON SA", "NOON", "SHEIN", "JARIR BOOKSTORE", "NAMSHI"]), account: rng.chance(0.5) ? snb : rajhi) }
+            if rng.chance(0.07) { add(day, rng.range(10, 23), rng.range(22, 55), .purchase, rng.pick(["UBER", "CAREEM"])) }
+            if rng.chance(0.06) { add(day, rng.range(16, 23), rng.range(60, 300), .onlinePurchase, rng.pick(["AMAZON SA", "NOON", "SHEIN", "JARIR BOOKSTORE", "NAMSHI"]), account: rng.chance(0.5) ? snb : rajhi) }
             if rng.chance(0.05) { add(day, rng.range(17, 22), rng.range(35, 90), .purchase, rng.pick(["NAHDI PHARMACY", "AL-DAWAA"])) }
             if rng.chance(0.04) { add(day, rng.range(18, 23), rng.range(30, 120), .purchase, rng.pick(["VOX CINEMAS", "PLAYSTATION NETWORK", "BOULEVARD WORLD"])) }
             if rng.chance(0.045) { add(day, rng.range(18, 22), rng.range(35, 80), .purchase, rng.pick(["BARBER SHOP", "ARABIAN OUD"])) }
-            if rng.chance(0.03) { add(day, rng.range(9, 13), Double(rng.pick([100, 150, 200])), .transferOut, rng.pick(["Fahad", "Saad", "Mohammed"]), Cat.transfers) }
-            if rng.chance(0.025) { add(day, rng.range(10, 20), 200, .withdrawal, "ATM", Cat.cash) }
+            if rng.chance(0.02) { add(day, rng.range(9, 13), Double(rng.pick([100, 150, 200])), .transferOut, rng.pick(["Fahad", "Saad", "Mohammed"]), Cat.transfers) }
+            if rng.chance(0.015) { add(day, rng.range(10, 20), 200, .withdrawal, "ATM", Cat.cash) }
             if back % 9 == 0 { add(day, 18.5, 50, .walletTopUp, "BARQ", Cat.internalMove) }
             if dom == 15 && back > 3 { add(day, 8, 312.5, .purchase, "TABBY", account: rajhi, commitment: tabby.id) }
             if dom == 3 && back > 2 { add(day, 10, 230, .bill, "STC", Cat.telecom, account: rajhi, commitment: stcBill.id) }

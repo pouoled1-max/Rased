@@ -252,7 +252,8 @@ struct QuickStats: View {
             StatTile(symbol: "leaf.fill", title: T("أيام بلا صرف", "No-spend days"), value: nil,
                      text: "\(rec.noSpendDays)",
                      caption: rec.currentNoSpendStreak > 0 ? T("سلسلتك الحالية \(Fmt.days(rec.currentNoSpendStreak))", "Current streak: \(rec.currentNoSpendStreak) days")
-                                                           : T("أطول سلسلة \(Fmt.days(rec.longestNoSpendStreak))", "Longest streak: \(rec.longestNoSpendStreak) days"),
+                        : (rec.longestNoSpendStreak > 0 ? T("أطول سلسلة \(Fmt.days(rec.longestNoSpendStreak))", "Longest streak: \(rec.longestNoSpendStreak) days")
+                                                        : T("جرّب يوم بدون صرف", "Try a no-spend day")),
                      tint: Theme.income)
         }
     }
@@ -454,8 +455,10 @@ struct AccountCard: View {
                 Circle().fill(color).frame(width: 26, height: 26)
                     .overlay(Text(String((Lang.isArabic ? info.nameAR : info.nameEN).prefix(1))).font(.caption.weight(.heavy)).foregroundStyle(.white))
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(account.name).font(.subheadline.weight(.bold)).lineLimit(1)
-                    Text(typeName).font(.caption2).foregroundStyle(Theme.muted)
+                    Text(account.name.contains("••") ? (Lang.isArabic ? info.nameAR : info.nameEN) : account.name)
+                        .font(.subheadline.weight(.bold)).lineLimit(1).minimumScaleFactor(0.75)
+                    Text(account.last4.map { "••\($0) · \(typeName)" } ?? typeName)
+                        .font(.caption2).foregroundStyle(Theme.muted).lineLimit(1)
                 }
             }
             if let balance = account.balance {
@@ -481,7 +484,7 @@ struct AccountCard: View {
 
     var typeName: String {
         switch account.type {
-        case .debit: return T("حساب جاري / مدى", "Debit")
+        case .debit: return T("مدى", "Debit")
         case .credit: return T("بطاقة ائتمانية", "Credit card")
         case .wallet: return T("محفظة", "Wallet")
         case .cash: return T("كاش", "Cash")

@@ -85,7 +85,7 @@ struct InsightsView: View {
         return HStack(spacing: 12) {
             StatTile(symbol: "arrow.up.right", title: T("المصروف", "Spent"), value: total, tint: Theme.spend)
             StatTile(symbol: "arrow.down.left", title: T("الدخل", "Income"), value: income, tint: Theme.income)
-            StatTile(symbol: "banknote", title: T("نسبة الادخار", "Savings rate"), value: nil,
+            StatTile(symbol: "banknote", title: T("الادخار", "Saved"), value: nil,
                      text: income > 0 ? Fmt.percent(rate) : "—",
                      caption: income > 0 ? (rate >= 0.2 ? T("ممتاز 👏", "Great 👏") : (rate >= 0 ? T("حاول توصل ٢٠٪", "Aim for 20%") : T("صرفت أكثر من دخلك", "Spent more than income"))) : nil,
                      tint: rate >= 0.2 ? Theme.income : Theme.warn)
@@ -237,7 +237,11 @@ struct InsightsView: View {
             (T("الفجر", "Early"), 0...5), (T("الصباح", "Morning"), 6...11), (T("الظهر", "Afternoon"), 12...16),
             (T("المغرب", "Evening"), 17...20), (T("الليل", "Night"), 21...23),
         ]
-        let values = buckets.map { b in (b.0, b.1.reduce(0) { $0 + (byHour[$1] ?? 0) }) }
+        let values: [(String, Double)] = buckets.map { b -> (String, Double) in
+            var sum = 0.0
+            for h in b.1 { sum += byHour[h] ?? 0 }
+            return (b.0, sum)
+        }
         let maxV = values.map(\.1).max() ?? 0
         return CardBox {
             Text(T("متى تصرف؟", "When do you spend?")).font(.headline)

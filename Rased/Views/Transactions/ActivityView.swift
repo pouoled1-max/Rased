@@ -242,7 +242,7 @@ struct MonthHeatmap: View {
         let start = cal.date(from: cal.dateComponents([.year, .month], from: month)) ?? month
         let days = cal.range(of: .day, in: .month, for: start)?.count ?? 30
         let end = cal.date(byAdding: .month, value: 1, to: start)!
-        let totals = Dictionary(uniqueKeysWithValues: Engine.dailyTotals(store.transactions, from: start, to: end).map { ($0.day, $0.total) })
+        let totals = Dictionary(Engine.dailyTotals(store.transactions, from: start, to: end).map { ($0.day, $0.total) }, uniquingKeysWith: +)
         let maxValue = max(1, totals.values.max() ?? 1)
         let offset = (cal.component(.weekday, from: start) - 1) % 7
         let monthTotal = totals.values.reduce(0, +)
@@ -262,34 +262,19 @@ struct MonthHeatmap: View {
             .font(.headline)
 
             let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
+            let cells: [HeatCell] = (1...7).map { HeatCell(id: "w\($0)", kind: .weekday($0)) }
+                + (0..<offset).map { HeatCell(id: "p\($0)", kind: .pad) }
+                + (1...days).map { HeatCell(id: "d\($0)", kind: .day($0)) }
             LazyVGrid(columns: columns, spacing: 6) {
-                ForEach(1...7, id: \.self) { w in
-                    Text(Fmt.shortWeekdayName(w)).font(.caption2.weight(.semibold)).foregroundStyle(Theme.muted)
-                }
-                ForEach(0..<offset, id: \.self) { i in Color.clear.frame(height: 40).id("pad\(i)") }
-                ForEach(1...days, id: \.self) { d in
-                    let date = cal.date(byAdding: .day, value: d - 1, to: start)!
-                    let total = totals[date] ?? 0
-                    let isPicked = picked.map { cal.isDate($0, inSameDayAs: date) } ?? false
-                    let future = date > Date()
-                    Button {
-                        picked = isPicked ? nil : date
-                    } label: {
-                        VStack(spacing: 1) {
-                            Text("\(d)").font(.caption.weight(.bold))
-                            if total > 0 && !store.settings.hideAmounts {
-                                Text(Fmt.compact(total)).font(.system(size: 8, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                        .foregroundStyle(total / maxValue > 0.55 ? Color.white : (future ? Theme.muted : Color.primary))
-                        .background(heat(total / maxValue, empty: total == 0 && !future), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(isPicked ? Theme.brand : .clear, lineWidth: 2))
-                        .overlay(alignment: .topTrailing) {
-                            if cal.isDateInToday(date) { Circle().fill(Theme.brand).frame(width: 6, height: 6).padding(4) }
-                        }
+                ForEach(cells) { cell in
+                    switch cell.kind {
+                    case .weekday(let w):
+                        Text(Fmt.shortWeekdayName(w)).font(.caption2.weight(.semibold)).foregroundStyle(Theme.muted)
+                    case .pad:
+                        Color.clear.frame(height: 40)
+                    case .day(let d):
+                        dayCell(d, start: start, totals: totals, maxValue: maxValue)
                     }
-                    .buttonStyle(.plain)
                 }
             }
             .environment(\.layoutDirection, Lang.isArabic ? .rightToLeft : .leftToRight)
@@ -308,6 +293,32 @@ struct MonthHeatmap: View {
         .padding(.vertical, 6)
     }
 
+    func dayCell(_ d: Int, start: Date, totals: [Date: Double], maxValue: Double) -> some View {
+        let cal = Engine.calendar
+        let date = cal.date(byAdding: .day, value: d - 1, to: start) ?? start
+        let total = totals[date] ?? 0
+        let isPicked = picked.map { cal.isDate($0, inSameDayAs: date) } ?? false
+        let future = date > Date()
+        return Button {
+            picked = isPicked ? nil : date
+        } label: {
+            VStack(spacing: 1) {
+                Text("\(d)").font(.caption.weight(.bold))
+                if total > 0 && !store.settings.hideAmounts {
+                    Text(Fmt.compact(total)).font(.system(size: 8, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .foregroundStyle(total / maxValue > 0.55 ? Color.white : (future ? Theme.muted : Color.primary))
+            .background(heat(total / maxValue, empty: total == 0 && !future), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(isPicked ? Theme.brand : .clear, lineWidth: 2))
+            .overlay(alignment: .topTrailing) {
+                if cal.isDateInToday(date) { Circle().fill(Theme.brand).frame(width: 6, height: 6).padding(4) }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
     func heat(_ v: Double, empty: Bool) -> Color {
         if empty { return Theme.income.opacity(0.10) }
         if v <= 0 { return Theme.card2 }
@@ -315,4 +326,10 @@ struct MonthHeatmap: View {
         for (limit, hex) in stops where v <= limit { return Color(hex: hex) }
         return Color(hex: "#B91C1C")
     }
+}
+
+struct HeatCell: Identifiable {
+    enum Kind { case weekday(Int), pad, day(Int) }
+    let id: String
+    let kind: Kind
 }

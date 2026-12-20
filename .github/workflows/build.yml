@@ -116,7 +116,7 @@ jobs:
 
       - name: Pack screenshots
         if: always()
-        run: cd shots && zip -q ../screenshots.zip *.png && cd .. && ls -lh screenshots.zip
+        run: cd shots && zip -q ../screenshots.zip * && cd .. && ls -lh screenshots.zip
 
       - name: Publish screenshots (design review)
         if: always()

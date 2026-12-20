@@ -42,7 +42,7 @@ struct CommitmentsView: View {
 
     var body: some View {
         let now = Date()
-        let due = Engine.dueItems(commitments: store.commitments, from: now, to: now.addingTimeInterval(86400 * 35))
+        let due = Engine.dueItems(commitments: store.commitments, from: now, to: now.addingTimeInterval(86400 * 31))
         let suggestions = Engine.recurringSuggestions(store.transactions, commitments: store.commitments)
         List {
             Section {
@@ -61,7 +61,7 @@ struct CommitmentsView: View {
             .listRowBackground(Theme.card)
 
             if !due.isEmpty {
-                Section(T("القادم خلال ٣٥ يوم", "Next 35 days")) {
+                Section(T("القادم خلال شهر", "Next 31 days")) {
                     ForEach(due) { item in
                         let days = Engine.days(from: now, to: item.date)
                         HStack(spacing: 12) {

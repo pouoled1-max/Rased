@@ -43,3 +43,9 @@ for s in home home2 activity plan insights widgets; do
 done
 shoot "en-home" -screenshot home -light -english
 shoot "en-insights" -screenshot insights -dark -english
+
+# Crash reports (if any) for debugging.
+for f in ~/Library/Logs/DiagnosticReports/Rased*.ips; do
+  [ -f "$f" ] && cp "$f" "$OUT/crash-$(basename "$f").png.txt" && echo "crash report: $f"
+done
+true

@@ -260,7 +260,7 @@ struct PlaygroundView: View {
     var body: some View {
         Form {
             Section {
-                TextEditor(text: $text).frame(minHeight: 150).font(.footnote.monospaced())
+                TextEditor(text: $text).frame(minHeight: 150).font(.callout)
                 Button {
                     if let s = UIPasteboard.general.string { text = s }
                 } label: { Label(T("لصق", "Paste"), systemImage: "doc.on.clipboard") }
@@ -353,7 +353,7 @@ struct InboxView: View {
             }
             ForEach(store.inbox) { item in
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(item.text).font(.footnote.monospaced()).lineLimit(8)
+                    Text(item.text).font(.callout).lineLimit(8)
                     HStack {
                         Text(Fmt.dayTitle(item.date)).font(.caption).foregroundStyle(Theme.muted)
                         Spacer()

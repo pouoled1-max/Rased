@@ -136,7 +136,7 @@ struct BulkImportView: View {
             Section {
                 TextEditor(text: $text)
                     .frame(minHeight: 260)
-                    .font(.footnote.monospaced())
+                    .font(.callout)
             } header: {
                 Text(T("الصق الرسائل هنا", "Paste messages here"))
             } footer: {

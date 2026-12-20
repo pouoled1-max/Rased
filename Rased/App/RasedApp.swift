@@ -83,7 +83,7 @@ final class AppState {
             case "activity", "calendar", "detail": tab = .activity
             case "plan", "commitments", "goals", "debts", "afford", "budgets": tab = .plan
             case "insights", "insights2": tab = .insights
-            case "settings", "guide", "playground", "inbox", "accounts", "categories": tab = .settings
+            case "settings", "guide", "playground", "inbox", "accounts", "categories", "widgets": tab = .settings
             case "add": showAdd = true
             default: tab = .home
             }
