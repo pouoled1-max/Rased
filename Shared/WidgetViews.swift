@@ -42,7 +42,7 @@ enum WFmt {
         f.numberStyle = .decimal
         f.groupingSeparator = ","
         f.usesGroupingSeparator = true
-        f.maximumFractionDigits = abs(v) < 100 && v.rounded() != v ? 1 : 0
+        f.maximumFractionDigits = abs(v) < 10 && v.rounded() != v ? 1 : 0
         return f.string(from: NSNumber(value: abs(v))) ?? "\(Int(v))"
     }
 

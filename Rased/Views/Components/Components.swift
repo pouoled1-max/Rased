@@ -75,7 +75,7 @@ struct BigMoney: View {
             if store.settings.hideAmounts {
                 Text("••••").font(Theme.money(size))
             } else {
-                Text((value < 0 ? "−" : "") + Fmt.number(value))
+                Text((value < 0 ? "−" : "") + Fmt.number(value, decimals: abs(value) >= 10 ? 0 : nil))
                     .font(Theme.money(size))
                     .monospacedDigit()
                 Text(Fmt.currency).font(.system(size: size * 0.34, weight: .semibold, design: .rounded)).opacity(0.75)
@@ -117,8 +117,10 @@ struct Bar: View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(Theme.card2)
-                Capsule().fill(value > 1 ? Theme.spend : color)
-                    .frame(width: max(height, geo.size.width * min(1, max(0, value))))
+                if value > 0.001 {
+                    Capsule().fill(value > 1 ? Theme.spend : color)
+                        .frame(width: max(height, geo.size.width * min(1, max(0, value))))
+                }
                 if let marker {
                     Rectangle().fill(Color.primary.opacity(0.55))
                         .frame(width: 2, height: height + 6)

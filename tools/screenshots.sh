@@ -35,6 +35,11 @@ shoot () {
   xcrun simctl io "$UDID" screenshot "$OUT/$name.png" >/dev/null && echo "captured $name"
 }
 
+# Debug run for the calendar screen: keep its console output.
+xcrun simctl launch --terminate-running-process --stdout="$OUT/calendar-stdout.txt" --stderr="$OUT/calendar-stderr.txt" "$UDID" "$BUNDLE" -screenshot calendar -light >/dev/null 2>&1 || true
+sleep 8
+xcrun simctl io "$UDID" screenshot "$OUT/debug-calendar.png" >/dev/null || true
+
 for s in home home2 activity calendar add plan commitments goals debts afford budgets insights insights2 settings guide playground inbox accounts widgets onboarding; do
   shoot "light-$s" -screenshot "$s" -light
 done
@@ -45,7 +50,7 @@ shoot "en-home" -screenshot home -light -english
 shoot "en-insights" -screenshot insights -dark -english
 
 # Crash reports (if any) for debugging.
-for f in ~/Library/Logs/DiagnosticReports/Rased*.ips; do
+for f in ~/Library/Logs/DiagnosticReports/*.ips; do
   [ -f "$f" ] && cp "$f" "$OUT/crash-$(basename "$f").png.txt" && echo "crash report: $f"
 done
 true
