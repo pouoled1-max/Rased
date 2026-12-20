@@ -1,0 +1,24 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  parser:
+    name: SMS parser tests
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run parser tests
+        run: |
+          swiftc -O Rased/Core/SMSParser.swift Rased/Core/Categorizer.swift tools/ParserTests/main.swift -o parsertests
+          ./parsertests
