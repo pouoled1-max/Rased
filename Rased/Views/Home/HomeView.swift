@@ -237,7 +237,7 @@ struct QuickStats: View {
         let net = info.income - info.spent - info.commitmentsPaid
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
             StatTile(symbol: "creditcard.fill", title: T("مصروف الدورة", "Spent this cycle"), value: info.spent,
-                     caption: T("من \(Fmt.money(info.budget, decimals: 0))", "of \(Fmt.money(info.budget, decimals: 0))"),
+                     caption: T("من \(Fmt.money(info.budget, decimals: 0)) · بدون الالتزامات", "of \(Fmt.money(info.budget, decimals: 0)) · excl. bills"),
                      tint: info.progress > 1 ? Theme.spend : Theme.brand, progress: info.progress)
             StatTile(symbol: "arrow.down.left.circle.fill", title: T("دخل الدورة", "Income this cycle"), value: info.income,
                      caption: store.settings.hideAmounts ? nil : T("الصافي \(Fmt.money(net, decimals: 0, sign: true))", "Net \(Fmt.money(net, decimals: 0, sign: true))"),
