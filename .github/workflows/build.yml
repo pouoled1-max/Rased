@@ -13,12 +13,119 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  parser:
-    name: SMS parser tests
+  ipa:
+    name: Build IPA (for SideStore)
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Compile and run parser tests
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Tools
+        run: |
+          brew install xcodegen ldid
+          xcodebuild -version
+
+      - name: SMS parser tests
         run: |
           swiftc -O Rased/Core/SMSParser.swift Rased/Core/Categorizer.swift tools/ParserTests/main.swift -o parsertests
           ./parsertests
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (device, unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Rased.xcodeproj \
+            -scheme Rased \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            build 2>&1 | tee build.log | grep -E "error:|\*\* BUILD" || true
+          test -d build/Build/Products/Release-iphoneos/Rased.app
+
+      - name: Show compile errors
+        if: failure()
+        run: grep -E "error:" build.log | sort -u | head -200 || true
+
+      - name: Package IPA (entitlements for the widget's shared app group)
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Rased.app Payload/
+          ls Payload/Rased.app/PlugIns
+          ldid -SRasedWidget/RasedWidget.entitlements Payload/Rased.app/PlugIns/RasedWidget.appex/RasedWidget
+          ldid -SRased/Rased.entitlements Payload/Rased.app/Rased
+          ldid -e Payload/Rased.app/Rased
+          zip -qry Rased.ipa Payload
+          ls -lh Rased.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rased-ipa
+          path: Rased.ipa
+
+      - name: Publish release (direct download link for the iPhone)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Rased build ${{ github.run_number }}
+          body: |
+            Open this page on your iPhone, tap Rased.ipa, then open it with SideStore.
+            Commit: ${{ github.sha }}
+          files: Rased.ipa
+          make_latest: true
+
+  screenshots:
+    name: Simulator screenshots (design check)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build for simulator
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Rased.xcodeproj \
+            -scheme Rased \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath simbuild \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee simbuild.log | grep -E "error:|\*\* BUILD" || true
+          test -d simbuild/Build/Products/Debug-iphonesimulator/Rased.app
+
+      - name: Take screenshots
+        run: bash tools/screenshots.sh simbuild/Build/Products/Debug-iphonesimulator/Rased.app shots
+
+      - name: Pack screenshots
+        if: always()
+        run: cd shots && zip -q ../screenshots.zip *.png && cd .. && ls -lh screenshots.zip
+
+      - name: Publish screenshots (design review)
+        if: always()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: screenshots
+          name: Design screenshots (latest build)
+          body: Simulator screenshots of every screen from the latest build. Not an app release.
+          prerelease: true
+          make_latest: false
+          files: screenshots.zip
+          overwrite_files: true

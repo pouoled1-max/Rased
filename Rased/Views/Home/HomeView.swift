@@ -491,6 +491,13 @@ struct AccountCard: View {
 
 // MARK: - Category budgets
 
+struct BudgetRow: Identifiable {
+    let cat: Category
+    let spent: Double
+    let limit: Double?
+    var id: String { cat.id }
+}
+
 struct BudgetsCard: View {
     @Environment(Store.self) private var store
     @Environment(AppState.self) private var app
@@ -499,37 +506,47 @@ struct BudgetsCard: View {
     var body: some View {
         let totals = Engine.byCategory(store.transactions, from: info.start, to: info.end)
         let budgeted = store.spendingCategories.filter { ($0.budget ?? 0) > 0 }
-        let rows: [(Category, Double, Double?)] = budgeted.isEmpty
-            ? totals.prefix(5).map { (store.category($0.key), $0.total, nil) }
-            : budgeted.map { c in (c, totals.first { $0.key == c.id }?.total ?? 0, c.budget) }
-                .sorted { ($0.1 / max(1, $0.2 ?? 1)) > ($1.1 / max(1, $1.2 ?? 1)) }
+        let rows: [BudgetRow] = budgeted.isEmpty
+            ? totals.prefix(5).map { BudgetRow(cat: store.category($0.key), spent: $0.total, limit: nil) }
+            : budgeted.map { c in BudgetRow(cat: c, spent: totals.first { $0.key == c.id }?.total ?? 0, limit: c.budget) }
+                .sorted { ($0.spent / max(1, $0.limit ?? 1)) > ($1.spent / max(1, $1.limit ?? 1)) }
         if !rows.isEmpty {
             VStack(spacing: 10) {
                 SectionTitle(title: budgeted.isEmpty ? T("وين راحت فلوسك", "Where your money went") : T("ميزانيات الأقسام", "Category budgets"),
                              action: T("التفاصيل", "Details")) { app.tab = .insights }
                 CardBox {
-                    let maxTotal = rows.map(\.1).max() ?? 1
-                    ForEach(rows, id: \.0.id) { row in
-                        let (cat, spent, limit) = row
-                        HStack(spacing: 12) {
-                            CategoryIcon(category: cat, size: 34)
-                            VStack(alignment: .leading, spacing: 6) {
-                                HStack {
-                                    Text(Lang.isArabic ? cat.nameAR : cat.nameEN).font(.subheadline.weight(.semibold))
-                                    Spacer()
-                                    Money(value: spent, font: .subheadline.weight(.bold), decimals: 0)
-                                    if let limit {
-                                        Text("/ \(store.settings.hideAmounts ? "••" : Fmt.number(limit, decimals: 0))")
-                                            .font(.caption).foregroundStyle(Theme.muted)
-                                    }
-                                }
-                                Bar(value: limit.map { spent / max(1, $0) } ?? spent / max(1, maxTotal),
-                                    color: Color(hex: cat.colorHex), height: 7,
-                                    marker: limit != nil ? Double(info.dayIndex) / Double(info.daysTotal) : nil)
-                            }
-                        }
+                    let maxTotal = rows.map(\.spent).max() ?? 1
+                    ForEach(rows) { row in
+                        BudgetRowView(row: row, maxTotal: maxTotal, marker: Double(info.dayIndex) / Double(info.daysTotal))
                     }
                 }
+            }
+        }
+    }
+}
+
+struct BudgetRowView: View {
+    @Environment(Store.self) private var store
+    let row: BudgetRow
+    let maxTotal: Double
+    let marker: Double
+
+    var body: some View {
+        HStack(spacing: 12) {
+            CategoryIcon(category: row.cat, size: 34)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(Lang.isArabic ? row.cat.nameAR : row.cat.nameEN).font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Money(value: row.spent, font: .subheadline.weight(.bold), decimals: 0)
+                    if let limit = row.limit {
+                        Text("/ \(store.settings.hideAmounts ? "••" : Fmt.number(limit, decimals: 0))")
+                            .font(.caption).foregroundStyle(Theme.muted)
+                    }
+                }
+                Bar(value: row.limit.map { row.spent / max(1, $0) } ?? row.spent / max(1, maxTotal),
+                    color: Color(hex: row.cat.colorHex), height: 7,
+                    marker: row.limit != nil ? marker : nil)
             }
         }
     }
