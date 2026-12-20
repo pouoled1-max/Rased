@@ -33,7 +33,7 @@ struct RasedTodayWidget: Widget {
         StaticConfiguration(kind: kind, provider: RasedProvider()) { entry in
             WidgetRoot(entry: entry)
         }
-        .configurationDisplayName("راصد · ميزانية اليوم")
+        .configurationDisplayName("Rased")
         .description("كم باقي لك تصرف اليوم، وباقي الدورة، وأقرب التزام.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }

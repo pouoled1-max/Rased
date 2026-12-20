@@ -9,7 +9,7 @@ struct WidgetGalleryView: View {
         let snap = WidgetBridge.snapshot(store)
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text(T("اضغط مطولاً على الشاشة الرئيسية ← (+) ← ابحث عن «راصد». وللقفل: اضغط مطولاً على شاشة القفل ← تخصيص ← الودجت.",
+                Text(T("اضغط مطولاً على الشاشة الرئيسية ← (+) ← ابحث عن «Rased». وللقفل: اضغط مطولاً على شاشة القفل ← تخصيص ← الودجت.",
                        "Long-press the Home Screen → (+) → search “Rased”. For the Lock Screen: long-press it → Customize → Widgets."))
                     .font(.subheadline).foregroundStyle(Theme.muted)
 

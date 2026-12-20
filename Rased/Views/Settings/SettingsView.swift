@@ -177,7 +177,7 @@ struct SMSGuideView: View {
                      note: T("بنكك يكتب «ريال» أو «ر.س» بدل SAR؟ سوّ أتمتة ثانية بنفس الخطوات بكلمة «ريال».",
                              "Bank writes “ريال” instead of SAR? Make a second automation with that word."))
                 step(4, "bolt.fill", T("اختر «تشغيل فوراً» وأطفئ «الإشعار عند التشغيل»", "Choose “Run Immediately” and turn off “Notify When Run”"))
-                step(5, "plus.square.fill", T("اضغط «أتمتة فارغة جديدة» ثم «إضافة إجراء»، وابحث عن «راصد» واختر «أضف رسالة بنك»",
+                step(5, "plus.square.fill", T("اضغط «أتمتة فارغة جديدة» ثم «إضافة إجراء»، وابحث عن «Rased» واختر «أضف رسالة بنك»",
                                                "Tap “New Blank Automation” → “Add Action”, search “Rased” → “أضف رسالة بنك”"))
                 step(6, "arrow.turn.down.right", T("اضغط على كلمة «الرسالة» داخل الإجراء واختر «مدخل الاختصار» (Shortcut Input)",
                                                    "Tap “الرسالة” in the action and pick “Shortcut Input”"),
