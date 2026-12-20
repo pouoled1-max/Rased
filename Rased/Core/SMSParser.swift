@@ -283,8 +283,8 @@ enum SMSParser {
         guard var kind = run(head) ?? run(folded) else { return nil }
         // Generic "transfer": decide the direction from the rest of the message.
         if kind == .transferOut, !head.rxMatches(#"صادر|outgoing|outward|transfer to|sent|الي"#) {
-            let inbound = folded.rxMatches(#"(?:^|\n)\s*(?:من|from|المرسل|sender)\s*[:：]?\s*[^\s\d*]|credited|اضيف|وارد|received"#)
-            let outbound = folded.rxMatches(#"(?:^|\n)\s*(?:الي|to|المستفيد|beneficiary)\s*[:：]?\s*[^\s\d*•]|debited|تم خصم|المستفيد"#)
+            let inbound = folded.rxMatches(#"(?:^|\n)\s*(?:من|from|المرسل|sender)\b\s*[:：]?\s*[^\s\d*•:：]|credited|اضيف|وارد|received"#)
+            let outbound = folded.rxMatches(#"(?:^|\n)\s*(?:الي|to|المستفيد|beneficiary)\b\s*[:：]?\s*[^\s\d*•:：]|debited|تم خصم|المستفيد"#)
             if inbound && !outbound { kind = .transferIn }
         }
         return kind
@@ -371,7 +371,7 @@ enum SMSParser {
         let cur = currencyAlternatives
         let num = numberPattern
         // currency before number: "SAR 25.00", "بـSAR 7"
-        for m in text.rxAll(#"(?<![\p{L}])("# + cur + #")[ \t]*("# + num + #")"#) {
+        for m in text.rxAll(#"(?<![A-Za-z\u0621-\u063F\u0641-\u064A])("# + cur + #")[ \t]*("# + num + #")"#) {
             let c = ns.substring(with: m.range(at: 1))
             if let v = number(ns.substring(with: m.range(at: 2))) {
                 found.append(Mention(value: v, currency: currencyCode(c), location: m.range.location, length: m.range.length))
