@@ -201,8 +201,7 @@ struct CategoryGrid: View {
     let onPick: (String) -> Void
 
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 12) {
-            ForEach(categories) { c in
+        RowGrid(items: categories, columns: 4, spacing: 8, rowSpacing: 12) { c in
                 Button { onPick(c.id) } label: {
                     VStack(spacing: 5) {
                         CategoryIcon(category: c, size: 44)
@@ -217,7 +216,6 @@ struct CategoryGrid: View {
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.plain)
-            }
         }
         .padding(.vertical, 6)
     }

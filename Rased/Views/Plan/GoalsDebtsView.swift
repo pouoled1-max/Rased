@@ -149,14 +149,12 @@ struct GoalEditor: View {
                 }
                 .listRowBackground(Theme.card)
                 Section(T("الشكل", "Look")) {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7), spacing: 10) {
-                        ForEach(GoalEditor.symbols, id: \.self) { s in
-                            Image(systemName: UIImage(systemName: s) == nil ? "star.fill" : s)
-                                .font(.title3)
-                                .frame(width: 38, height: 38)
-                                .background(goal.symbol == s ? Color(hex: goal.colorHex).opacity(0.25) : Theme.card2, in: Circle())
-                                .onTapGesture { goal.symbol = s }
-                        }
+                    RowGrid(items: GoalEditor.symbols.map { SymbolItem(id: $0) }, columns: 7, spacing: 6, rowSpacing: 10) { item in
+                        Image(systemName: UIImage(systemName: item.id) == nil ? "star.fill" : item.id)
+                            .font(.title3)
+                            .frame(width: 38, height: 38)
+                            .background(goal.symbol == item.id ? Color(hex: goal.colorHex).opacity(0.25) : Theme.card2, in: Circle())
+                            .onTapGesture { goal.symbol = item.id }
                     }
                     HStack {
                         ForEach(GoalEditor.colors, id: \.self) { c in
@@ -405,4 +403,8 @@ struct CategoryBudgetsView: View {
         let sum = past.reduce(0) { $0 + store.spent(in: id, from: $1.start, to: $1.end) }
         return sum / Double(past.count)
     }
+}
+
+struct SymbolItem: Identifiable {
+    let id: String
 }

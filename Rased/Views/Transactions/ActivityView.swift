@@ -261,12 +261,10 @@ struct MonthHeatmap: View {
             .buttonStyle(.borderless)
             .font(.headline)
 
-            let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
             let cells: [HeatCell] = (1...7).map { HeatCell(id: "w\($0)", kind: .weekday($0)) }
                 + (0..<offset).map { HeatCell(id: "p\($0)", kind: .pad) }
                 + (1...days).map { HeatCell(id: "d\($0)", kind: .day($0)) }
-            LazyVGrid(columns: columns, spacing: 6) {
-                ForEach(cells) { cell in
+            RowGrid(items: cells, columns: 7, spacing: 6, rowSpacing: 6) { cell in
                     switch cell.kind {
                     case .weekday(let w):
                         Text(Fmt.shortWeekdayName(w)).font(.caption2.weight(.semibold)).foregroundStyle(Theme.muted)
@@ -275,7 +273,6 @@ struct MonthHeatmap: View {
                     case .day(let d):
                         dayCell(d, start: start, totals: totals, maxValue: maxValue)
                     }
-                }
             }
             .environment(\.layoutDirection, Lang.isArabic ? .rightToLeft : .leftToRight)
 

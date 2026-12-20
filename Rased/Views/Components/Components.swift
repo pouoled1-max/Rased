@@ -317,3 +317,41 @@ struct AmountField: View {
         }
     }
 }
+
+// MARK: - Non-lazy grid (safe inside List / Form rows)
+
+struct RowGrid<Item: Identifiable, Cell: View>: View {
+    let items: [Item]
+    var columns: Int = 4
+    var spacing: CGFloat = 8
+    var rowSpacing: CGFloat = 12
+    @ViewBuilder let cell: (Item) -> Cell
+
+    struct Row: Identifiable {
+        let id: Int
+        let items: [Item]
+    }
+
+    var rows: [Row] {
+        stride(from: 0, to: items.count, by: columns).map { start in
+            Row(id: start, items: Array(items[start..<min(items.count, start + columns)]))
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: rowSpacing) {
+            ForEach(rows) { row in
+                HStack(alignment: .top, spacing: spacing) {
+                    ForEach(row.items) { item in
+                        cell(item).frame(maxWidth: .infinity)
+                    }
+                    if row.items.count < columns {
+                        ForEach(0..<(columns - row.items.count), id: \.self) { _ in
+                            Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
